@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Milk Tea Order Form</title>
+  <style>
+    body {
+      background-color: #fdeef4;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .order-form {
+      background-color: #fff;
+      border: 2px solid #f3a6b0;
+      border-radius: 10px;
+      padding: 20px;
+      width: 400px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #b45b85;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input[type="text"], input[type="email"], input[type="number"], input[type="date"], textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .milktea-image {
+      display: block;
+      margin: 10px auto;
+      width: 150px;
+      border-radius: 50%;
+    }
+    .size-options, .flavor-options, .sugar-options {
+      margin-top: 10px;
+    }
+    .size-options input, .sugar-options input {
+      margin-right: 5px;
+    }
+    textarea {
+      resize: none;
+      height: 80px;
+    }
+    .submit-btn {
+      display: block;
+      width: 100%;
+      background-color: #b45b85;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .submit-btn:hover {
+      background-color: #96476f;
+    }
+    .total-display {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      color: #b45b85;
+    }
+    .receipt {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f9f9f9;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <form class="order-form" id="orderForm">
+    <h2>Milk Tea Order Form</h2>
+    <img src="d:\milktea\milktea.jpg" class="milktea-image" alt="Milk Tea">
+
+    <label>First Name:</label>
+    <input type="text" name="first_name" required>
+
+    <label>Last Name:</label>
+    <input type="text" name="last_name" required>
+
+    <label>Email Address:</label>
+    <input type="email" name="email" required>
+
+    <label>Contact Number:</label>
+    <input type="text" name="contact" required>
+
+    <label>Preferred Delivery Date:</label>
+    <input type="date" name="delivery_date" required>
+
+    <label>Size:</label>
+    <div class="size-options">
+      <input type="radio" name="size" value="Regular" required> Regular
+      <input type="radio" name="size" value="Large"> Large
+      <input type="radio" name="size" value="Jumbo"> Jumbo
+    </div>
+
+    <label>Flavors:</label>
+    <div class="flavor-options">
+      <input type="checkbox" name="flavor" value="Classic Milk Tea" data-price="80"> Classic Milk Tea (₱80.00)<br>
+      <input type="checkbox" name="flavor" value="Okinawa" data-price="90"> Okinawa (₱90.00)<br>
+      <input type="checkbox" name="flavor" value="Wintermelon" data-price="85"> Wintermelon (₱85.00)<br>
+      <input type="checkbox" name="flavor" value="Matcha" data-price="95"> Matcha (₱95.00)
+    </div>
+
+    <label>Sugar Level:</label>
+    <div class="sugar-options">
+      <input type="radio" name="sugar" value="25%" required> 25%
+      <input type="radio" name="sugar" value="50%"> 50%
+      <input type="radio" name="sugar" value="75%"> 75%
+      <input type="radio" name="sugar" value="100%"> 100%
+    </div>
+
+    <label>Credit Card Number:</label>
+    <input type="text" name="card_number" required pattern="\d{13,19}" placeholder="Enter 13-19 digit card number">
+
+    <label>PIN:</label>
+    <input type="password" name="pin" required pattern="\d{4}" placeholder="4-digit PIN">
+
+    <label>Additional Notes:</label>
+    <textarea name="notes"></textarea>
+
+    <div class="total-display">Total: ₱0.00</div>
+
+    <button type="submit" class="submit-btn">Submit Order</button>
+
+    <div class="receipt" id="receipt">
+      <h3>Order Receipt</h3>
+      <p id="receiptDetails"></p>
+    </div>
+  </form>
+
+  <script>
+    // Prices for flavors (in PHP)
+    const flavorPrices = {
+      "Classic Milk Tea": 80,
+      "Okinawa": 90,
+      "Wintermelon": 85,
+      "Matcha": 95
+    };
+
+    // Function to calculate total
+    function calculateTotal() {
+      let total = 0;
+      const flavorCheckboxes = document.querySelectorAll('input[name="flavor"]:checked');
+      flavorCheckboxes.forEach(checkbox => {
+        total += flavorPrices[checkbox.value];
+      });
+      document.querySelector('.total-display').textContent = `Total: ₱${total.toFixed(2)}`;
+    }
+
+    // Add event listeners to flavor checkboxes
+    document.querySelectorAll('input[name="flavor"]').forEach(checkbox => {
+      checkbox.addEventListener('change', calculateTotal);
+    });
+
+    // Handle form submission to show receipt
+    document.getElementById('orderForm').addEventListener('submit', function(event) {
+      event.preventDefault(); // Prevent actual form submission
+
+      // Gather form data
+      const formData = new FormData(this);
+      let receiptDetails = '<strong>Customer Details:</strong><br>';
+      receiptDetails += `Name: ${formData.get('first_name')} ${formData.get('last_name')}<br>`;
+      receiptDetails += `Email: ${formData.get('email')}<br>`;
+      receiptDetails += `Contact: ${formData.get('contact')}<br>`;
+      receiptDetails += `Delivery Date: ${formData.get('delivery_date')}<br>`;
+      receiptDetails += `Size: ${formData.get('size')}<br>`;
+      receiptDetails += `Sugar Level: ${formData.get('sugar')}<br>`;
+      receiptDetails += '<strong>Flavors:</strong><br>';
+
+      let total = 0;
+      const selectedFlavors = [];
+      document.querySelectorAll('input[name="flavor"]:checked').forEach(checkbox => {
+        selectedFlavors.push(checkbox.value);
+        total += flavorPrices[checkbox.value];
+      });
+      receiptDetails += selectedFlavors.join(', ') + '<br>';
+      receiptDetails += `Notes: ${formData.get('notes') || 'None'}<br>`;
+      receiptDetails += `<strong>Total: ₱${total.toFixed(2)}</strong>`;
+
+      // Display receipt
+      document.getElementById('receiptDetails').innerHTML = receiptDetails;
+      document.getElementById('receipt').style.display = 'block';
+
+      // Scroll to receipt
+      document.getElementById('receipt').scrollIntoView({ behavior: 'smooth' });
+    });
+  </script>
+
+</body>
+</html>
